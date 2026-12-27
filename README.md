@@ -11,6 +11,8 @@ It's a fork of [NoPaste](https://github.com/bokub/nopaste) (MIT), rebuilt around
 [marked](https://github.com/markedjs/marked) + [DOMPurify](https://github.com/cure53/DOMPurify)
 (safe rendering), and [highlight.js](https://highlightjs.org/) (code).
 
+User and agent docs live at [`docs.html`](docs.html) (and [`llms.txt`](llms.txt)).
+
 ## How it works
 
 - **Content in the fragment.** A paste is `#<format><lz-string>` where the first char is the

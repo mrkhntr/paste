@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Safe Paste — Docs</title>
+  <meta name="description" content="How to use Safe Paste, a serverless paste tool, as a person or as an agent.">
+  <link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    html, body { height: auto; }
+    body { display: block; }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 22px 60px; }
+    nav.top { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; font-size: 14px; }
+    nav.top a { color: var(--accent); }
+    @media print { nav.top { display: none; } }
+  </style>
+</head>
+<body>
+<main class="rendered">
+  <nav class="top"><a href="./">&larr; Back to Safe Paste</a> <a href="#agents">For agents</a> <a href="./llms.txt">llms.txt</a></nav>
+
+  <h1>Safe Paste docs</h1>
+  <p>Safe Paste is a serverless, immutable paste tool. You write or paste text, press <strong>Save</strong>, and get a link. The content lives <em>entirely in the URL fragment</em> (the part after <code>#</code>), so it is never uploaded to a server.</p>
+
+  <h2 id="safe">What &ldquo;safe&rdquo; means</h2>
+  <ul>
+    <li>Private by staying in the link: browsers never send the fragment to a server.</li>
+    <li><strong>Not encrypted.</strong> Anyone who has the link can read the paste. Don&rsquo;t paste secrets.</li>
+    <li>Rendered markdown is sanitized (DOMPurify), so opening an untrusted paste can&rsquo;t run scripts against you.</li>
+  </ul>
+
+  <h2 id="quickstart">Quick start</h2>
+  <ol>
+    <li>Open the app, type or paste into the editor.</li>
+    <li>Choose <strong>Markdown</strong> (live preview, syntax-highlighted code) or <strong>Plain</strong>.</li>
+    <li>Press <strong>Save</strong> or <kbd>Cmd/Ctrl</kbd>+<kbd>Enter</kbd>. The address bar now holds your paste.</li>
+    <li>Use <strong>Share</strong> to copy the link, <strong>Copy</strong> to copy the text, or <strong>Download</strong>.</li>
+  </ol>
+
+  <h2 id="features">Features</h2>
+  <ul>
+    <li><strong>Immutable.</strong> A saved paste never changes. To edit, open it and press <strong>Duplicate</strong>; that makes an editable copy that saves as a new link.</li>
+    <li><strong>History.</strong> Your saved pastes are listed locally in this browser only. Clearing site data clears the list, but the links still work.</li>
+    <li><strong>Printing.</strong> <kbd>Cmd/Ctrl</kbd>+<kbd>P</kbd> prints just the rendered content, in light colors, with link addresses shown.</li>
+    <li><strong>Mobile.</strong> A <strong>Preview</strong> button toggles between editor and preview.</li>
+    <li><strong>Offline.</strong> After the first visit the app works offline.</li>
+    <li><strong>Unsaved changes.</strong> You&rsquo;re warned before leaving with unsaved content.</li>
+  </ul>
+
+  <h2 id="prefill">Pre-fill links</h2>
+  <p>Link straight to a new paste by putting text in <code>#raw=</code>:</p>
+  <pre><code>https://mrkhntr.com/paste/#raw=Hello%20world
+https://mrkhntr.com/paste/#raw=%23%20Title%0A%0ASome%20text
+https://mrkhntr.com/paste/#raw=a%20%3C%20b&amp;format=plain</code></pre>
+  <ul>
+    <li>The format is auto-detected (markdown or plain). Force it with <code>&amp;format=plain</code> or <code>&amp;format=markdown</code>.</li>
+    <li>The paste is saved to local history and the address bar is replaced with the compressed link.</li>
+    <li>The text is percent-encoded. It stays in the fragment, so it&rsquo;s never sent to a server.</li>
+  </ul>
+
+  <h2 id="keyword">Chrome address-bar keyword</h2>
+  <ol>
+    <li>Open <code>chrome://settings/searchEngines</code>.</li>
+    <li>Under <strong>Site search</strong>, click <strong>Add</strong>.</li>
+    <li>Name: <code>Safe Paste</code>. Shortcut: <code>paste</code> (or <code>sp</code>).</li>
+    <li>URL: <code>https://mrkhntr.com/paste/#raw=%s</code></li>
+    <li>Now type <code>paste</code>, <kbd>Tab</kbd>, then your text in the address bar.</li>
+  </ol>
+  <p>Edge, Brave and other Chromium browsers use the same setting.</p>
+
+  <h2 id="limits">Limits</h2>
+  <ul>
+    <li>Everything is in the URL, so very large pastes make very long links. Past about 2,000 characters of link you get a warning, since QR codes, chat and email apps may truncate it.</li>
+    <li>A paste can&rsquo;t be edited or deleted; it&rsquo;s just a link. The copy in your local history can be removed.</li>
+  </ul>
+
+  <h2 id="agents">For agents: the URL is the API</h2>
+  <p>There is no server and no key. To create a paste, <strong>build a URL</strong>:</p>
+  <pre><code>https://mrkhntr.com/paste/#raw=&lt;percent-encoded text&gt;[&amp;format=plain|markdown]</code></pre>
+  <p>Give that URL to the user. When they open it, the app saves the paste and shows it.</p>
+
+  <h3>Build the URL</h3>
+  <pre><code>// JavaScript
+const url = 'https://mrkhntr.com/paste/#raw=' + encodeURIComponent(text);
+
+# Python
+from urllib.parse import quote
+url = 'https://mrkhntr.com/paste/#raw=' + quote(text, safe='')
+
+# Shell (jq)
+printf '%s' "$TEXT" | jq -sRr '@uri' | sed 's|^|https://mrkhntr.com/paste/#raw=|'</code></pre>
+
+  <h3>Rules</h3>
+  <ul>
+    <li><strong>Use <code>#raw=</code>, not <code>?raw=</code>.</strong> The fragment is what keeps content off servers.</li>
+    <li><strong>Encode fully</strong> (<code>encodeURIComponent</code> / <code>quote(..., safe='')</code>), so <code>#</code>, <code>&amp;</code> and newlines survive.</li>
+    <li><strong>Set <code>format</code></strong> when you know it. Otherwise markdown is detected from the text, and anything without markdown syntax becomes plain.</li>
+    <li><strong>Keep links short.</strong> Aim for under about 2,000 characters of resulting link; longer ones may be truncated by chat apps. For big content, summarize or split.</li>
+    <li><strong>No secrets.</strong> Pastes aren&rsquo;t encrypted and the link is the whole paste.</li>
+    <li><strong>You can&rsquo;t read a paste with a plain HTTP fetch.</strong> Servers never receive the fragment, and rendering needs JavaScript. Only a real browser can open one.</li>
+  </ul>
+
+  <h3>Link formats you may see</h3>
+  <p>After opening a <code>#raw=</code> link the app rewrites it to <code>#m&lt;data&gt;</code> (markdown) or <code>#t&lt;data&gt;</code> (plain), where <code>&lt;data&gt;</code> is the text compressed with lz-string&rsquo;s <code>compressToEncodedURIComponent</code>. These are what <strong>Share</strong> copies. You don&rsquo;t need to build them yourself; use <code>#raw=</code>.</p>
+</main>
+</body>
+</html>

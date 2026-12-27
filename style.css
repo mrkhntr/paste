@@ -196,3 +196,15 @@ button.ghost { background: transparent; }
   .rendered a { color: inherit; text-decoration: underline; }
   .rendered a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; color: var(--muted); word-break: break-all; }
 }
+
+/* link styled like a toolbar button */
+a.btn {
+  font: inherit; border-radius: 8px; border: 1px solid var(--border);
+  padding: 7px 14px; background: var(--panel-2); color: var(--text);
+  text-decoration: none; transition: background .15s, border-color .15s;
+}
+a.btn:hover { border-color: var(--accent); }
+a.btn.ghost { background: transparent; }
+@media (max-width: 720px) {
+  .toolbar > a.btn { flex: 1 1 auto; min-width: 84px; padding: 9px 12px; font-size: 14px; text-align: center; }
+}

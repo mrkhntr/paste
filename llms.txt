@@ -1,0 +1,21 @@
+# Safe Paste
+
+> Serverless, immutable paste tool at https://mrkhntr.com/paste/ . Paste content lives entirely in the URL fragment and is never sent to a server. Not encrypted: anyone with a link can read it.
+
+## Create a paste (the URL is the API)
+
+Build this URL and give it to the user:
+
+  https://mrkhntr.com/paste/#raw=<percent-encoded text>[&format=plain|markdown]
+
+- Use the fragment (#raw=), never a query string (?raw=).
+- Percent-encode the whole text (JS encodeURIComponent; Python urllib.parse.quote(text, safe='')).
+- format is optional; if omitted it is auto-detected (markdown if markdown syntax is present, else plain).
+- Opening the link saves the paste to the visitor's local history and rewrites the URL to a compressed link (#m... markdown, #t... plain) that can be shared.
+- Keep the resulting link under ~2000 characters; longer links may be truncated by chat/email apps and QR codes.
+- Do not put secrets in a paste.
+- Pastes cannot be read with a plain HTTP fetch: the fragment is never sent to servers and rendering needs JavaScript. A real browser is required.
+
+## Docs
+
+- [Full documentation](https://mrkhntr.com/paste/docs.html): features, address-bar keyword setup, limits, and the agent section.
