@@ -177,3 +177,22 @@ button.ghost { background: transparent; }
   .split.show-preview .pane-preview { display: block; }
   #view article { padding: 20px 16px; }
 }
+
+/* ---------- print (Cmd/Ctrl+P): just the rendered content, light and clean ---------- */
+@media print {
+  :root {
+    --bg: #fff; --panel: #fff; --panel-2: #f3f4f6; --border: #d0d4db;
+    --text: #000; --muted: #444; --accent: #1d4ed8;
+  }
+  html, body { height: auto; background: #fff; color: #000; font-size: 11pt; }
+  body, section, .split, .pane { display: block; overflow: visible; }
+  .toolbar, .overlay, .toast, .pane-edit { display: none !important; }
+  /* Compose mode: print the rendered preview, even on mobile or in plain format */
+  .split .pane-preview, .split.plain .pane-preview, .split.show-preview .pane-preview { display: block !important; padding: 0; }
+  #view article { padding: 0; overflow: visible; }
+  .rendered pre { white-space: pre-wrap; border: 1px solid var(--border); }
+  .rendered pre, .rendered blockquote, .rendered table, .rendered img, .rendered tr { break-inside: avoid; }
+  .rendered h1, .rendered h2, .rendered h3 { break-after: avoid; }
+  .rendered a { color: inherit; text-decoration: underline; }
+  .rendered a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; color: var(--muted); word-break: break-all; }
+}
